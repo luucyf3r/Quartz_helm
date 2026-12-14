@@ -39,7 +39,3 @@ For MetalLB use `--set service.type=LoadBalancer`. Own fork: `--set quartz.repo=
 | `ingress.enabled` | false | |
 
 Build output is stored in an `emptyDir`, so a pod restart triggers a rebuild.
-# Quartz_helm
-# Quartz_helm
-# Quartz_helm
-# Quartz_helm
