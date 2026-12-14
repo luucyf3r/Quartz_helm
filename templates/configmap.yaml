@@ -30,7 +30,13 @@ data:
       export GIT_TERMINAL_PROMPT=0
       export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$HOME/known_hosts"
       if [ -f "$dir/ssh-privatekey" ]; then
-        cp "$dir/ssh-privatekey" "$HOME/id"; chmod 600 "$HOME/id"
+        # Normalise: strip CRs, restore missing PEM header/footer, ensure trailing newline
+        tr -d '\r' < "$dir/ssh-privatekey" | grep -v '^-----' > "$HOME/id.body"
+        {
+          echo "-----BEGIN OPENSSH PRIVATE KEY-----"
+          sed '/^[[:space:]]*$/d;s/^[[:space:]]*//' "$HOME/id.body"
+          echo "-----END OPENSSH PRIVATE KEY-----"
+        } > "$HOME/id"; chmod 600 "$HOME/id"; rm -f "$HOME/id.body"
         export GIT_SSH_COMMAND="$GIT_SSH_COMMAND -i $HOME/id -o IdentitiesOnly=yes"
       fi
       if [ -f "$dir/token" ]; then
@@ -60,7 +66,7 @@ data:
       (cd "$WORK" && npx quartz build -d "$WORK/content-src/$VAULT_SUBPATH" -o "$OUT")
       # Swap contents in place; the volume root itself cannot be replaced.
       find /public -mindepth 1 -delete
-      cp -a "$OUT"/. /public/
+      cp -R "$OUT"/. /public/
       mv "$WORK/.new-rev" "$WORK/.rev"
     }
 
