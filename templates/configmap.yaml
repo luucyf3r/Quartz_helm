@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "quartz.fullname" . }}
+  labels: {{- include "quartz.labels" . | nindent 4 }}
+data:
+  default.conf: |
+    server {
+      listen 8080;
+      root /public;
+      index index.html;
+      error_page 404 /404.html;
+      location / {
+        try_files $uri $uri.html $uri/ =404;
+      }
+    }
+  build.sh: |
+    #!/bin/bash
+    # Usage: build.sh once|loop
+    set -euo pipefail
+    WORK=/work/quartz
+    OUT=/work/out
+    export HOME=/work/home
+    mkdir -p "$HOME"
+
+    # Select credentials (SSH key and/or HTTPS token) from a mounted Secret dir
+    use_auth() {
+      local dir=$1 user=$2
+      unset GIT_ASKPASS
+      export GIT_TERMINAL_PROMPT=0
+      export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$HOME/known_hosts"
+      if [ -f "$dir/ssh-privatekey" ]; then
+        cp "$dir/ssh-privatekey" "$HOME/id"; chmod 600 "$HOME/id"
+        export GIT_SSH_COMMAND="$GIT_SSH_COMMAND -i $HOME/id -o IdentitiesOnly=yes"
+      fi
+      if [ -f "$dir/token" ]; then
+        printf '#!/bin/sh\ncase "$1" in Username*) echo "%s";; *) cat %s/token;; esac\n' "$user" "$dir" > "$HOME/askpass"
+        chmod +x "$HOME/askpass"; export GIT_ASKPASS="$HOME/askpass"
+      fi
+    }
+
+    build() {
+      if [ ! -d "$WORK/.git" ]; then
+        use_auth /secrets-quartz "$QUARTZ_USERNAME"
+        git clone --depth 1 --branch "$QUARTZ_BRANCH" "$QUARTZ_REPO" "$WORK"
+        (cd "$WORK" && npm ci)
+      fi
+      use_auth /secrets "$GIT_USERNAME"
+      if [ ! -d "$WORK/content-src/.git" ]; then
+        git clone --depth 1 --branch "$VAULT_BRANCH" "$VAULT_REPO" "$WORK/content-src"
+      else
+        git -C "$WORK/content-src" pull --ff-only
+      fi
+      git -C "$WORK/content-src" rev-parse HEAD > "$WORK/.new-rev"
+      rm -rf "$OUT"
+      (cd "$WORK" && npx quartz build -d "$WORK/content-src/$VAULT_SUBPATH" -o "$OUT")
+      # Swap contents in place; the volume root itself cannot be replaced.
+      find /public -mindepth 1 -delete
+      cp -a "$OUT"/. /public/
+      mv "$WORK/.new-rev" "$WORK/.rev"
+    }
+
+    if [ "$1" = once ]; then build; exit 0; fi
+    [ "${SYNC_INTERVAL}" -gt 0 ] || exec sleep infinity
+    while true; do
+      sleep "$SYNC_INTERVAL"
+      use_auth /secrets "$GIT_USERNAME"
+      git -C "$WORK/content-src" fetch --depth 1 origin "$VAULT_BRANCH" || { echo "fetch failed"; continue; }
+      if [ "$(git -C "$WORK/content-src" rev-parse FETCH_HEAD)" != "$(cat "$WORK/.rev" 2>/dev/null)" ]; then
+        build || echo "build failed, keeping previous site"
+      fi
+    done

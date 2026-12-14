@@ -1,0 +1,56 @@
+# Quartz source. quartz.config.ts / quartz.layout.ts are taken from this repo,
+# so point it at your own fork to customise the site.
+quartz:
+  repo: https://github.com/jackyzha0/quartz
+  branch: v4
+  # Credentials for the quartz repo (only needed for a private fork). Use ONE of:
+  existingSecret: ""  # Secret with key "token" and/or "ssh-privatekey"
+  token: ""
+  tokenUsername: x-access-token
+  sshPrivateKey: ""
+
+# Obsidian vault (markdown content). Cloned into quartz/content.
+vault:
+  repo: ""            # required, e.g. https://github.com/you/vault.git or git@github.com:you/vault.git
+  branch: main
+  subPath: ""         # optional folder inside the vault to publish
+  # Auth for the private vault repo. Use ONE of:
+  existingSecret: ""  # Secret with key "token" (HTTPS) and/or "ssh-privatekey" (SSH)
+  token: ""           # HTTPS personal access token (creates a Secret)
+  tokenUsername: x-access-token
+  sshPrivateKey: ""   # PEM private key / deploy key (creates a Secret)
+
+sync:
+  intervalSeconds: 300   # how often the vault is polled; 0 disables polling
+
+buildImage:
+  repository: node
+  tag: 22-bookworm       # includes git
+  pullPolicy: IfNotPresent
+
+nginxImage:
+  repository: nginxinc/nginx-unprivileged
+  tag: 1.27-alpine
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP        # use LoadBalancer for MetalLB, or point your reverse proxy at the ClusterIP
+  port: 80
+  loadBalancerIP: ""
+  annotations: {}
+
+# Optional: TLS is expected to be handled by your external reverse proxy.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: quartz.example.com
+  tls: []
+
+resources:
+  build: {}
+  nginx: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

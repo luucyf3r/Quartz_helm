@@ -1,0 +1,6 @@
+apiVersion: v2
+name: quartz
+description: Builds a private Obsidian vault with Quartz and serves it publicly via NGINX
+type: application
+version: 0.1.0
+appVersion: "4"

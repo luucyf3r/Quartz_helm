@@ -1,0 +1,4 @@
+Quartz is building {{ .Values.vault.repo }} using {{ .Values.quartz.repo }} ({{ .Values.quartz.branch }}).
+The first build runs in the "initial-build" init container:
+  kubectl logs deploy/{{ include "quartz.fullname" . }} -c initial-build -f
+Point your reverse proxy at service/{{ include "quartz.fullname" . }}:{{ .Values.service.port }}.
