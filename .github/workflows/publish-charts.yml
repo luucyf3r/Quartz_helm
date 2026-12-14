@@ -1,0 +1,27 @@
+name: Publish Helm charts
+
+on:
+  push:
+    branches: [master, main]
+    paths: ["custom charts/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Package charts and build index
+        run: |
+          mkdir -p site
+          for c in "custom charts"/*/; do helm package "$c" -d site; done
+          helm repo index site --url "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: site
+          publish_branch: gh-pages
