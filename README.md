@@ -39,3 +39,9 @@ For MetalLB use `--set service.type=LoadBalancer`. Own fork: `--set quartz.repo=
 | `ingress.enabled` | false | |
 
 Build output is stored in an `emptyDir`, so a pod restart triggers a rebuild.
+
+## Use from Portainer (Helm repository)
+Portainer needs a real Helm repo (`index.yaml`), not the GitHub repo URL. `.github/workflows/publish-charts.yml` packages this chart and publishes it to the `gh-pages` branch on each push.
+1. Push, then let the workflow run (Actions tab).
+2. Repo Settings > Pages: source = `gh-pages` branch, root.
+3. In Portainer add the repository `https://luucyf3r.github.io/Quartz_helm` (it must be publicly reachable; GitHub Pages on a private repo requires a paid plan and is still public).
