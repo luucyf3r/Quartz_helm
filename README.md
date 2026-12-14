@@ -8,7 +8,7 @@ Builds a **private** Obsidian vault repo with [Quartz](https://github.com/jackyz
 - `nginx` (unprivileged, port 8080) serves the output. No TLS here: terminate TLS in your external reverse proxy and point it at the Service.
 
 ## Quartz source / config
-`quartz.repo` defaults to `https://github.com/jackyzha0/quartz` (branch `v4`). `quartz.config.ts` and `quartz.layout.ts` live in that repo, so to customise the site fork Quartz, edit the config there and set `quartz.repo`/`quartz.branch`.
+`quartz.repo` defaults to `https://github.com/jackyzha0/quartz` (branch `v5`). `quartz.config.ts` and `quartz.layout.ts` live in that repo, so to customise the site fork Quartz, edit the config there and set `quartz.repo`/`quartz.branch`.
 
 ## Install
 ```sh
@@ -24,12 +24,12 @@ helm install quartz "custom charts/quartz" -n quartz --create-namespace \
 
 kubectl -n quartz create secret generic vault-auth --from-literal=token=ghp_xxx   # then: --set vault.existingSecret=vault-auth
 ```
-For MetalLB use `--set service.type=LoadBalancer`. Own fork: `--set quartz.repo=https://github.com/you/quartz --set quartz.branch=v4`. A private Quartz fork has its own credentials: `quartz.token`, `quartz.sshPrivateKey` or `quartz.existingSecret` (separate from the vault ones).
+For MetalLB use `--set service.type=LoadBalancer`. Own fork: `--set quartz.repo=https://github.com/you/quartz --set quartz.branch=v5`. A private Quartz fork has its own credentials: `quartz.token`, `quartz.sshPrivateKey` or `quartz.existingSecret` (separate from the vault ones).
 
 ## Key values
 | Value | Default | Notes |
 |---|---|---|
-| `quartz.repo` / `quartz.branch` | jackyzha0/quartz / `v4` | Source incl. config |
+| `quartz.repo` / `quartz.branch` | jackyzha0/quartz / `v5` | Source incl. config |
 | `quartz.existingSecret` / `token` / `sshPrivateKey` | | Only for private forks; keys `token`, `ssh-privatekey` |
 | `vault.repo` | (required) | Private vault |
 | `vault.branch` / `vault.subPath` | `main` / `""` | |

@@ -43,7 +43,11 @@ data:
       if [ ! -d "$WORK/.git" ]; then
         use_auth /secrets-quartz "$QUARTZ_USERNAME"
         git clone --depth 1 --branch "$QUARTZ_BRANCH" "$QUARTZ_REPO" "$WORK"
-        (cd "$WORK" && npm ci)
+        (cd "$WORK" && { npm ci || npm install; })
+        # Quartz v5 keeps its plugins in git and needs them installed before building
+        if grep -q "plugin" "$WORK/quartz/bootstrap-cli.mjs" 2>/dev/null; then
+          (cd "$WORK" && npx quartz plugin install)
+        fi
       fi
       use_auth /secrets "$GIT_USERNAME"
       if [ ! -d "$WORK/content-src/.git" ]; then

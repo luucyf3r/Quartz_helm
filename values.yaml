@@ -2,7 +2,7 @@
 # so point it at your own fork to customise the site.
 quartz:
   repo: https://github.com/jackyzha0/quartz
-  branch: v4
+  branch: v5
   # Credentials for the quartz repo (only needed for a private fork). Use ONE of:
   existingSecret: ""  # Secret with key "token" and/or "ssh-privatekey"
   token: ""
