@@ -3,13 +3,13 @@ entries:
   quartz:
   - apiVersion: v2
     appVersion: "4"
-    created: "2026-12-14T16:35:22.877257281Z"
+    created: "2026-12-14T16:53:12.805988721Z"
     description: Builds a private Obsidian vault with Quartz and serves it publicly
       via NGINX
-    digest: 87f71c4ff6b31221f3fa9513d46f8f211e2e33b16db416441ba65c9853c5cca7
+    digest: eb8c5477f93b67628986465afaf89725131444af61a0d7441e5f5965e12f76e4
     name: quartz
     type: application
     urls:
     - https://luucyf3r.github.io/quartz_helm/quartz-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-14T16:35:22.876686349Z"
+generated: "2026-12-14T16:53:12.805530596Z"
