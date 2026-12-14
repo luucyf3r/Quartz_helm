@@ -3,7 +3,7 @@ name: Publish Helm charts
 on:
   push:
     branches: [master, main]
-    paths: ["custom charts/**"]
+    paths-ignore: ["README.md"]
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ jobs:
       - name: Package charts and build index
         run: |
           mkdir -p site
-          for c in "custom charts"/*/; do helm package "$c" -d site; done
+          helm package . -d site
           helm repo index site --url "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
       - uses: peaceiris/actions-gh-pages@v4
         with:
